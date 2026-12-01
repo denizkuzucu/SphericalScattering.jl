@@ -98,7 +98,7 @@ function field(excitation::RingCurrent, point, quantity::ElectricField; paramete
         # print("did not converge: n=$n") # if Hankel function throws overflow error -> result still agrees with small argument approximation (verified)
     end
 
-    Eϕ *= I0 * sqrt(μ / ε) * sinϑ * k * sqrt(R / r) / 2 * π # constant factors
+    Eϕ *= -I0 * sqrt(μ / ε) * sinϑ * k * sqrt(R / r) / 2 * π # constant factors
 
     #return SVector(0.0,0.0,Eϕ)
     return SVector(-Eϕ * sin(point_sph[3]), Eϕ * cos(point_sph[3]), 0.0) # convert to Cartesian representation
@@ -132,7 +132,8 @@ function field(excitation::RingCurrent, point, quantity::MagneticField; paramete
     kr = k * r
     kR = k * R
 
-    kr == T(0.0) && return SVector{3,Complex{T}}(0.0, 0.0, 0.0) # in origin / at f=0 Hz the field is zero
+    r == T(0.0) && k > T(0.0) && return SVector{3,Complex{T}}(0.0, 0.0, -im * I0 * k * sqrt(π * kR / 8) * hankelh2(T(1.5), kR)) # limit r -> 0
+    kr == T(0.0) && return SVector{3,Complex{T}}(0.0, 0.0, 0.0) # at f=0 Hz the field is zero
 
     cosθ = T(0.0)
     sinϑ = sin(point_sph[2])
@@ -183,8 +184,8 @@ function field(excitation::RingCurrent, point, quantity::MagneticField; paramete
         # print("did not converge: n=$n\n") # if Hankel function throws overflow error -> result still agrees with small argument approximation (verified yet)
     end
 
-    Hr *= im * I0 * sqrt(R / r) / r * π / 2
-    Hϑ *= -im * I0 * sinϑ / r * π / 2
+    Hr *= -im * I0 * sqrt(R / r) / r * π / 2
+    Hϑ *= im * I0 * sinϑ / r * π / 2
 
     return convertSpherical2Cartesian(SVector{3,Complex{T}}(Hr, Hϑ, 0.0), point_sph)
 end

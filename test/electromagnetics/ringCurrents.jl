@@ -17,13 +17,13 @@
         @test FF[1][2] ≈ -15.88408984145939 + 6.206197642101974im
         @test FF[1][3] ≈ 0.0 + 0.0im
 
-        @test EF[1][1] ≈ -7.942044920729696 + 3.1030988210509873im
-        @test EF[1][2] ≈ 15.88408984145939 - 6.206197642101974im
+        @test EF[1][1] ≈ 7.942044920729696 - 3.1030988210509873im
+        @test EF[1][2] ≈ -15.88408984145939 + 6.206197642101974im
         @test EF[1][3] ≈ 0.0 + 0.0im
 
-        @test HF[1][1] ≈ -0.01019515697859331 + 0.00628333403389956im
-        @test HF[1][2] ≈ -0.0050975784892966555 + 0.003141667016949781im
-        @test HF[1][3] ≈ 0.04525565726450052 - 0.017077464855190773im
+        @test HF[1][1] ≈ 0.01019515697859331 - 0.00628333403389956im
+        @test HF[1][2] ≈ 0.0050975784892966555 - 0.003141667016949781im
+        @test HF[1][3] ≈ -0.04525565726450052 + 0.017077464855190773im
     end
 
     @testset "Scattered fields" begin
@@ -42,9 +42,9 @@
 
             u = T \ e
 
-            EF_MoM = +potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
+            EF_MoM = -potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
             HF_MoM = -potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
-            FF_MoM = -im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
+            FF_MoM = im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
 
             # ----- this package
             sp = PECSphere(; radius=spRadius)
@@ -78,9 +78,9 @@
 
             u = T \ e
 
-            EF_MoM = +potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
+            EF_MoM = -potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
             HF_MoM = -potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
-            FF_MoM = -im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
+            FF_MoM = im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
 
             # ----- this package
             sp = PECSphere(; radius=spRadius)
@@ -121,12 +121,12 @@ end
         @test FF[1][2] ≈ 0.00011191832477645392 - 4.3728488712187633e-5im
         @test FF[1][3] ≈ 0.0 + 0.0im
 
-        @test EF[1][1] ≈ 0.01019515697859331 - 0.00628333403389956im
-        @test EF[1][2] ≈ 0.0050975784892966555 - 0.003141667016949781im
-        @test EF[1][3] ≈ -0.04525565726450052 + 0.017077464855190773im
+        @test EF[1][1] ≈ -0.01019515697859331 + 0.00628333403389956im
+        @test EF[1][2] ≈ -0.0050975784892966555 + 0.003141667016949781im
+        @test EF[1][3] ≈ 0.04525565726450052 - 0.017077464855190773im
 
-        @test HF[1][1] ≈ -5.595916238822697e-5 + 2.186424435609382e-5im
-        @test HF[1][2] ≈ 0.00011191832477645392 - 4.3728488712187633e-5im
+        @test HF[1][1] ≈ 5.595916238822697e-5 - 2.186424435609382e-5im
+        @test HF[1][2] ≈ -0.00011191832477645392 + 4.3728488712187633e-5im
         @test HF[1][3] ≈ 0.0 + 0.0im
     end
 
@@ -147,7 +147,7 @@ end
             u = T \ e
 
             EF_MoM = -potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
-            HF_MoM = +potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
+            HF_MoM = -potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
             FF_MoM = +im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
 
             # ----- this package
@@ -183,7 +183,7 @@ end
             u = T \ e
 
             EF_MoM = -potential(MWSingleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
-            HF_MoM = +potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
+            HF_MoM = -potential(BEAST.MWDoubleLayerField3D(; wavenumber=κ), points_cartNF, u, RT)
             FF_MoM = +im * f / (2 * c) * potential(MWFarField3D(; gamma=𝑇.gamma), points_cartFF, u, RT)
 
             # ----- this package

@@ -50,7 +50,7 @@ function scatteredfield(sphere::Sphere{PEC}, excitation::RingCurrent, point, qua
     k  = wavenumber(excitation)
     I0 = excitation.amplitude
     R  = sqrt(norm(excitation.center)^2 + excitation.radius^2)    # distance loop-origin
-    θ  = atan(excitation.radius / norm(excitation.center))        # angle between z-axis and connection loop-origin
+    θ  = atan(excitation.radius, excitation.orientation ⋅ excitation.center)        # angle between z-axis and connection loop-origin
 
     T = typeof(k)
 
@@ -116,7 +116,7 @@ function scatteredfield(sphere::Sphere{PEC}, excitation::RingCurrent, point, qua
     k  = wavenumber(excitation)
     I0 = excitation.amplitude
     R  = sqrt(norm(excitation.center)^2 + excitation.radius^2)    # distance loop-origin
-    θ  = atan(excitation.radius / norm(excitation.center))        # angle between z-axis and connection loop-origin
+    θ  = atan(excitation.radius, excitation.orientation ⋅ excitation.center)        # angle between z-axis and connection loop-origin
 
     T = typeof(k)
 
@@ -165,8 +165,8 @@ function scatteredfield(sphere::Sphere{PEC}, excitation::RingCurrent, point, qua
         # print("did not converge: n=$n\n") # if Hankel function throws overflow error -> result still agrees with small argument approximation (verified)
     end
 
-    Hr *= -im * I0 * excitation.radius * sinθ * sqrt(r / R) / r / r * π / 2 #* μ / ε
-    Hϑ *= im * I0 * excitation.radius * sinϑ * sinθ / r / R * π / 2 #* μ / ε
+    Hr *= im * I0 * excitation.radius * sinθ * sqrt(r / R) / r / r * π / 2 #* μ / ε
+    Hϑ *= -im * I0 * excitation.radius * sinϑ * sinθ / r / R * π / 2 #* μ / ε
 
     return convertSpherical2Cartesian(SVector{3,Complex{T}}(Hr, Hϑ, 0.0), point_sph)
 end
@@ -189,7 +189,7 @@ function scatteredfield(
     k  = wavenumber(excitation)
     I0 = excitation.amplitude
     R  = sqrt(norm(excitation.center)^2 + excitation.radius^2)    # distance loop-origin
-    θ  = atan(excitation.radius / norm(excitation.center))        # angle between z-axis and connection loop-origin
+    θ  = atan(excitation.radius, excitation.orientation ⋅ excitation.center)        # angle between z-axis and connection loop-origin
 
     T = typeof(k)
 
@@ -251,7 +251,7 @@ function scatteredfield(
     k  = wavenumber(excitation)
     I0 = excitation.amplitude
     R  = sqrt(norm(excitation.center)^2 + excitation.radius^2)    # distance loop-origin
-    θ  = atan(excitation.radius / norm(excitation.center))        # angle between z-axis and connection loop-origin
+    θ  = atan(excitation.radius, excitation.orientation ⋅ excitation.center)        # angle between z-axis and connection loop-origin
 
     T = typeof(k)
 
@@ -287,7 +287,7 @@ function scatteredfield(
         # print("did not converge: n=$n") # if Hankel function throws overflow error -> result still agrees with small argument approximation (verified)
     end
 
-    Eϑ *= I0 * excitation.radius * sinθ * sinϑ * k * sqrt(π / 2 / k / R)
+    Eϑ *= -I0 * excitation.radius * sinθ * sinϑ * k * sqrt(π / 2 / k / R)
 
     return SVector{3,Complex{T}}(
         Eϑ * cos(point_sph[2]) * cos(point_sph[3]), Eϑ * cos(point_sph[2]) * sin(point_sph[3]), -Eϑ * sin(point_sph[2])
