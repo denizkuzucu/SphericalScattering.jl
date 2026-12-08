@@ -13,12 +13,13 @@ function field(excitation::RingCurrent, quantity::Field; parameter::Parameter=Pa
     fieldType, exc = getFieldType(excitation, quantity)
 
     # --- translate/rotate coordinates
-    points = translate(quantity.locations, -excitation.center)
-    rotate!(excitation, points; inverse=true)
+    # (`rotate` works on a copy: for a ring centered in the origin `translate` returns the locations themselves,
+    #  which `rotate!` would overwrite)
+    points = rotate(excitation, translate(quantity.locations, -excitation.center); inverse=true)
 
     # --- compute field in Cartesian representation
     for (ind, point) in enumerate(points)
-        norm(point) < zeroRadius && continue
+        norm(quantity.locations[ind]) < zeroRadius && continue # inside the sphere: distance to its center, not to the ring  norm(point) < zeroRadius && continue
         F[ind] = field(exc, point, fieldType; parameter=parameter)
     end
 

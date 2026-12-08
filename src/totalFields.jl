@@ -1,6 +1,7 @@
 
 inside(sphere::Scatterer) = 0.0
 inside(sphere::Sphere{PEC}) = sphere.radius - 1e-15
+inside(sphere::Sphere{<:Layered{PEC}}) = first(sphere.boundary.radii) - 1e-15 # the PEC core
 inside(sphere::Sphere{<:AcousticBoundary}) = sphere.radius - 1e-15 # both conditions are impenetrable
 
 
