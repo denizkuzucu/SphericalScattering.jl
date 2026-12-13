@@ -7,9 +7,7 @@ Compute the field scattered by a PEC, dielectric, or layered sphere (dielectric 
 Coefficients which do not depend on the point are computed once by [`seriesCoefficients`](@ref) (`nothing` for the PEC
 and the dielectric sphere, whose series are summed adaptively at each point).
 """
-function scatteredfield(
-    sphere::Sphere, excitation::RingCurrent, quantity::Field; parameter::Parameter=Parameter()
-)
+function scatteredfield(sphere::Sphere, excitation::RingCurrent, quantity::Field; parameter::Parameter=Parameter())
 
     T = typeof(excitation.frequency)
 
@@ -631,14 +629,26 @@ function ringRiccatiD3(z::Complex{T}, D1::Vector{Complex{T}}, nmax::Int) where {
     P  = Vector{Complex{T}}(undef, nmax + 1)
 
     D3[1] = -im
-    P[1]  = -expm1(-2im * z) / 2                            # Ĵ₀Ĥ₀ = j sin z e^{-jz}
-
     σ, Ĵ₁ˢ = ringRiccatiJ1Scaled(z, D1[2])
-    P[2]   = exp(im * (σ - 1) * z) * Ĵ₁ˢ * (im / z - 1)      # Ĵ₁Ĥ₁, Ĥ₁ = e^{-jz}(j/z - 1)
 
-    for n in 1:nmax
-        n >= 2 && (P[n + 1] = P[n] * (n / z - D3[n]) / (D1[n + 1] + n / z))
-        D3[n + 1] = imag(z) > 0 ? D1[n + 1] - im / P[n + 1] : -n / z + 1 / (n / z - D3[n])
+    if imag(z) <= 0
+        P[1] = -expm1(-2im * z) / 2 
+        P[2] = exp(im * (σ - 1) * z) * Ĵ₁ˢ * (im / z - 1)
+
+        for n in 1:nmax
+            n >= 2 && (P[n + 1] = P[n] * (n / z - D3[n]) / (D1[n + 1] + n / z))
+            D3[n + 1] = -n / z + 1 / (n / z - D3[n])
+        end
+    
+    else
+        R = -2 / expm1(-2im * z)  # 1/(Ĵ₀Ĥ₀)
+        P[1] = inv(R)   
+
+        for n in 1:nmax
+            R = n == 1 ? exp(-im * (σ - 1) * z) / (Ĵ₁ˢ * (im / z - 1)) : R * (D1[n + 1] + n / z) / (n / z - D3[n])
+            P[n + 1] = inv(R)                               # only used in the background, where Im z = 0
+            D3[n + 1] = D1[n + 1] - im * R
+        end
     end
 
     return D3, P
@@ -716,12 +726,17 @@ end
 """
 function ringRiccatiY(z₁, D1z₁, D3z₁, z₂, D1z₂, D3z₂, nmax::Int)
 
-    Q1 = ringRiccatiQ1(z₁, D1z₁, z₂, D1z₂, 1)    # n = 0, 1
-    Q3 = ringRiccatiQ3(z₁, D3z₁, z₂, D3z₂, 1)
-
     Y = Vector{eltype(D1z₁)}(undef, nmax + 1)
-    Y[1] = Q1[1] / Q3[1]
-    Y[2] = Q1[2] / Q3[2]
+
+    if imag(z₂) <= 0
+        Y[1] = exp(2im * (z₁ - z₂)) * expm1(-2im * z₁) / expm1(-2im * z₂)  # sin z₁/sin z₂ ⋅ e^{j(z₁ - z₂)}
+    else
+        Y[1] = expm1(2im * z₁) / expm1(2im * z₂)
+    end
+
+    σ₁, Ĵ₁ˢz₁ = ringRiccatiJ1Scaled(z₁, D1z₁[2])
+    σ₂, Ĵ₁ˢz₂ = ringRiccatiJ1Scaled(z₂, D1z₂[2])
+    Y[2] = exp(im * (σ₁ * z₁ - σ₂ * z₂ + z₁ - z₂)) * Ĵ₁ˢz₁ / Ĵ₁ˢz₂ * (1 / z₂ - D3z₂[1]) / (1 / z₁ - D3z₁[1])
 
     for n in 2:nmax
         Y[n + 1] = Y[n] * (D1z₂[n + 1] + n / z₂) / (D1z₁[n + 1] + n / z₁) * (n / z₂ - D3z₂[n]) / (n / z₁ - D3z₁[n])
@@ -932,7 +947,7 @@ function ringLayeredCoefficients(sphere::Sphere{<:Layered}, excitation::RingCurr
     ω = 2π * excitation.frequency
 
     a, ε, μ, k = ringLayers(sphere, excitation)
-    L = length(a) - 1                
+    L = length(a) - 1
 
     # logarithmic derivatives at k_l a_{l-1} (l = 1 … L+1, if a_{l-1} > 0) and at k_l a_l (l = 1 … L)
     D1in  = [C[] for l in 1:(L + 1)]
